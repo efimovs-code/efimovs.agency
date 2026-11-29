@@ -223,6 +223,9 @@
                                   <span class="c-name">{{ c.name }}</span>
                                   <span class="c-dial">{{ c.dial_code }}</span>
                                 </div>
+                                <div v-if="filteredCountries.length === 0" class="country-empty">
+                                  {{ t('mod_not_found') }}
+                                </div>
                               </div>
                             </div>
                           </Transition>
@@ -276,6 +279,10 @@
                         <span class="label">{{ t('mod_rec_plan') }}</span>
                         <span class="value silver">{{ selectedPlanLabel }}</span>
                       </div>
+                      <div class="receipt-row">
+                        <span class="label">{{ t('mod_rec_budg') }}</span>
+                        <span class="value">{{ selectedBudgetLabel }}</span>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -315,7 +322,7 @@
 
 <script setup>
 import { ref, reactive, computed, watch, onMounted, nextTick, onUnmounted } from "vue";
-import { t } from "../composables/useLanguage";
+import { t, isGlobalMarket, currentLang } from "../composables/useLanguage";
 
 // PROPS AND EVENTS
 const props = defineProps({
@@ -332,20 +339,6 @@ const props = defineProps({
 
 defineEmits(["close"]);
 
-// STATE
-const step = ref(1);
-const startStep = ref(1);
-const loading = ref(false);
-
-const isCountryOpen = ref(false);
-const phoneBody = ref("");
-const searchQuery = ref("");
-const selectedCountry = ref({ name: "Ukraine", dial_code: "+380", code: "UA" });
-const searchInput = ref(null);
-
-let savedScrollY = 0;
-let isMobileLocked = false;
-
 // STATIC DATA OPTIONS
 const countries = [
   { name: "Australia", dial_code: "+61", code: "AU" },
@@ -358,11 +351,42 @@ const countries = [
   { name: "Poland", dial_code: "+48", code: "PL" },
   { name: "Spain", dial_code: "+34", code: "ES" },
   { name: "Switzerland", dial_code: "+41", code: "CH" },
+  { name: "Turkey", dial_code: "+90", code: "TR" },
   { name: "Ukraine", dial_code: "+380", code: "UA" },
   { name: "UAE", dial_code: "+971", code: "AE" },
   { name: "United Kingdom", dial_code: "+44", code: "GB" },
   { name: "United States", dial_code: "+1", code: "US" }
 ];
+
+const langToCountryCode = {
+  UA: "UA",
+  RU: "UA",
+  TR: "TR",
+  EN: "US",
+  DE: "DE",
+  FR: "FR",
+  ES: "ES"
+};
+
+const getDefaultCountryForLang = (langCode) => {
+  const targetCode = langToCountryCode[(langCode || "EN").toUpperCase()] || "US";
+  return countries.find((c) => c.code === targetCode) || countries[0];
+};
+
+// STATE
+const step = ref(1);
+const startStep = ref(1);
+const loading = ref(false);
+
+const isCountryOpen = ref(false);
+const phoneBody = ref("");
+const searchQuery = ref("");
+const hasManualCountry = ref(false);
+const selectedCountry = ref(getDefaultCountryForLang(currentLang.value?.code));
+const searchInput = ref(null);
+
+let savedScrollY = 0;
+let isMobileLocked = false;
 
 const designOptions = [
   { key: "custom", titleKey: "mod_opt_custom_title", descKey: "mod_opt_custom_desc" },
@@ -391,11 +415,22 @@ const messengers = [
   }
 ];
 
-const pricingData = {
+// MARKET-AWARE PRICING MATRICES
+const localPricingData = {
   template: ["$300 - $600", "$700 - $1,200", "$1,400 - $2,500+"],
   layout: ["$400 - $800", "$900 - $1,800", "$2,000 - $4,000+"],
   custom: ["$800 - $1,500", "$1,500 - $3,500", "$3,500 - $6,000+"]
 };
+
+const globalPricingData = {
+  template: ["$900 - $1,800", "$2,000 - $3,500", "$3,800 - $6,500+"],
+  layout: ["$1,200 - $2,400", "$2,500 - $5,000", "$5,500 - $10,000+"],
+  custom: ["$2,500 - $4,500", "$4,500 - $9,500", "$10,000 - $18,000+"]
+};
+
+const activePricingData = computed(() =>
+  isGlobalMarket.value ? globalPricingData : localPricingData
+);
 
 const form = reactive({
   designType: "",
@@ -406,9 +441,16 @@ const form = reactive({
   messenger: "Telegram"
 });
 
+// SYNC DEFAULT COUNTRY WHEN LANGUAGE CHANGES (UNLESS USER PICKED MANUALLY)
+watch(currentLang, (newLang) => {
+  if (!hasManualCountry.value) {
+    selectedCountry.value = getDefaultCountryForLang(newLang?.code);
+  }
+});
+
 // COMPUTED PROPERTIES
 const computedPlans = computed(() => {
-  const prices = pricingData[form.designType || "template"];
+  const prices = activePricingData.value[form.designType || "template"];
   return basePlans.map((plan, index) => ({
     ...plan,
     priceRange: prices[index]
@@ -431,6 +473,7 @@ const filteredCountries = computed(() => {
 });
 
 const selectedPlanLabel = computed(() => {
+  if (form.plan === "Large-Scale Project") return t("pl_n_large");
   const planObj = basePlans.find((p) => p.name === form.plan);
   return planObj ? t(planObj.nameKey) : form.plan;
 });
@@ -438,6 +481,15 @@ const selectedPlanLabel = computed(() => {
 const selectedDesignLabel = computed(() => {
   const designObj = designOptions.find((d) => d.key === form.designType);
   return designObj ? t(designObj.titleKey) : form.designType;
+});
+
+const selectedBudgetLabel = computed(() => {
+  const prices = activePricingData.value[form.designType || "template"];
+  const planIndex = basePlans.findIndex((p) => p.name === form.plan);
+  if (planIndex !== -1 && prices[planIndex]) {
+    return prices[planIndex];
+  }
+  return isGlobalMarket.value ? "$18,000+" : "$6,000+";
 });
 
 const isValid = computed(() => {
@@ -464,13 +516,6 @@ const isValid = computed(() => {
 // HELPER FUNCTIONS
 const isMobileViewport = () => window.innerWidth < 1024;
 
-const mapPlanToBudget = (planName) => {
-  if (planName === "Simple Project") return "< $1,000";
-  if (planName === "Medium Project") return "$1,000 — $3,000";
-  if (planName === "Complex Project") return "$3,000 — $6,000";
-  return "Більше $6,000";
-};
-
 const toggleCountryDropdown = () => {
   isCountryOpen.value = !isCountryOpen.value;
   if (isCountryOpen.value && !isMobileViewport()) {
@@ -480,6 +525,7 @@ const toggleCountryDropdown = () => {
 
 const selectCountry = (country) => {
   selectedCountry.value = country;
+  hasManualCountry.value = true;
   isCountryOpen.value = false;
   searchQuery.value = "";
 };
@@ -641,7 +687,11 @@ const sendRequest = async () => {
       ? `${selectedCountry.value.dial_code} ${phoneBody.value}`
       : form.contact;
 
-  const text = `💎 *NEW WEB LEAD*\n--------------------\n👤 ${form.name}\n📞 ${finalContact} (${form.messenger})\n--------------------\n🎨 Тип разработки: ${selectedDesignLabel.value}\n💎 Тариф: ${selectedPlanLabel.value}\n💰 Ожидаемый бюджет: ${mapPlanToBudget(form.plan)}\n🔗 Ссылка: ${form.refLink || "Нет"}`;
+  const marketLabel = isGlobalMarket.value
+    ? `🌍 Global (${currentLang.value?.code || "EN"})`
+    : `🇺🇦 Local (${currentLang.value?.code || "UA"})`;
+
+  const text = `💎 *NEW WEB LEAD*\n--------------------\n👤 ${form.name}\n📞 ${finalContact} (${form.messenger})\n🌐 Рынок: ${marketLabel}\n--------------------\n🎨 Тип разработки: ${selectedDesignLabel.value}\n💎 Тариф: ${selectedPlanLabel.value}\n💰 Ожидаемый бюджет: ${selectedBudgetLabel.value}\n🔗 Ссылка: ${form.refLink || "Нет"}`;
 
   try {
     const response = await fetch("/api/send-telegram", {
@@ -1362,6 +1412,13 @@ onUnmounted(() => {
   transition: all 0.2s ease;
 }
 
+.country-empty {
+  padding: 14px 20px;
+  font-size: 13px;
+  color: #666666;
+  text-align: center;
+}
+
 .c-code-text {
   font-weight: 800;
   font-size: 12px;
@@ -1518,6 +1575,10 @@ onUnmounted(() => {
   justify-content: space-between;
   margin-bottom: 14px;
   font-size: 15px;
+}
+
+.receipt-row:last-child {
+  margin-bottom: 0;
 }
 
 .receipt-row .label {

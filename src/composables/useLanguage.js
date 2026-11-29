@@ -11,6 +11,9 @@ export const languages = ref([
   { code: 'ES', name: 'Español', flag: 'es' },
 ]);
 
+// MARKETS WITH BASE PRICING TIER (OTHERS USE GLOBAL HIGH-TICKET TIER)
+export const LOCAL_MARKET_LANGS = ['UA', 'RU', 'TR'];
+
 // NORMALIZE LANGUAGE CODE (MAPS UK TO UA)
 const normalizeLangCode = (raw) => {
   if (!raw) return null;
@@ -45,6 +48,12 @@ const getInitialLanguage = () => {
 };
 
 export const currentLang = ref(getInitialLanguage());
+
+// TRUE FOR WESTERN / HIGH-TICKET MARKETS (EN, DE, FR, ES)
+export const isGlobalMarket = computed(() => {
+  const code = (currentLang.value?.code || 'EN').toUpperCase();
+  return !LOCAL_MARKET_LANGS.includes(code);
+});
 
 // LOCALIZED SEO META DESCRIPTIONS
 const seoDescriptions = {
@@ -188,7 +197,7 @@ const translations = {
     ai_sub1_t: 'Pure Custom Code',
     ai_sub1_b: 'No bloated CMS.',
     ai_sub1_d: 'Lightweight architecture engineered for maximum speed and conversion.',
-    ai_sub2_t: 'Clean-Code Templates',
+    ai_sub2_t: 'Proven Clean-Code Architecture',
     ai_sub2_b: 'Fast launch without builders.',
     ai_sub2_d: 'Proven conversion layouts built on clean code and high-speed servers.',
     ai_sub3_t: 'High-Speed Hosting',
@@ -209,7 +218,7 @@ const translations = {
     pl_l_med: 'Medium',
     pl_l_comp: 'Complex',
     pl_l_large: 'Large-Scale',
-    pr_type_template_desc: 'We take a proven, high-converting template and tailor it to your business.',
+    pr_type_template_desc: 'We take a proven, high-converting architecture and tailor it to your business.',
     pr_type_layout_desc: 'You already have a ready website layout. We write clean code, add functionality, and bring it to life.',
     pr_type_custom_desc: 'From unique design to the exact functionality you need. A solution for non-standard tasks.',
     pr_tpl_simp_desc: 'A one-page website for a fast start. Basic setup and launch within a few days.',
@@ -333,7 +342,7 @@ const translations = {
 
     srv_opt_ai_1: 'High-Converting Landing Page',
     srv_opt_ai_2: 'Custom Web Platform',
-    srv_opt_ai_3: 'Clean-Code Template Adaptation',
+    srv_opt_ai_3: 'Express Launch on Clean Code',
 
     st_web: 'Web Platforms',
     st_ai: 'Conversion Websites',
@@ -373,8 +382,8 @@ const translations = {
     mod_choose_design: 'Project Type',
     mod_opt_custom_title: 'Turnkey Project',
     mod_opt_custom_desc: 'Unique design and development from scratch.',
-    mod_opt_template_title: 'Template Development',
-    mod_opt_template_desc: 'Proven structure on clean code without builders.',
+    mod_opt_template_title: 'Express Launch',
+    mod_opt_template_desc: 'Proven high-converting structure on clean code without builders.',
     mod_opt_layout_title: 'Based on Your Layout',
     mod_opt_layout_desc: 'We will code and launch your existing design.',
 
@@ -537,7 +546,7 @@ const translations = {
     ai_sub1_t: 'Чистый код вместо CMS',
     ai_sub1_b: 'Без тяжелых шаблонов.',
     ai_sub1_d: 'Легкая архитектура, созданная для максимальной скорости и конверсии.',
-    ai_sub2_t: 'Шаблонная разработка на коде',
+    ai_sub2_t: 'Проверенная архитектура на коде',
     ai_sub2_b: 'Без конструкторов.',
     ai_sub2_d: 'Адаптируем проверенную продающую структуру на чистом коде и быстрых серверах.',
     ai_sub3_t: 'Скоростной хостинг',
@@ -558,7 +567,7 @@ const translations = {
     pl_l_med: 'Средний',
     pl_l_comp: 'Сложный',
     pl_l_large: 'Масштабный',
-    pr_type_template_desc: 'Берем проверенный шаблон, который продает, и адаптируем под ваш бизнес.',
+    pr_type_template_desc: 'Берем проверенную структуру, которая доводит клиента до заявки, и адаптируем под ваш бизнес.',
     pr_type_layout_desc: 'У вас уже есть готовый макет сайта. Мы напишем чистый код, добавим функционал и оживим его.',
     pr_type_custom_desc: 'От уникального дизайна до нужного вам функционала. Решение для нестандартных задач.',
     pr_tpl_simp_desc: 'Одностраничный сайт для быстрого старта. Базовая настройка и запуск за несколько дней.',
@@ -652,7 +661,7 @@ const translations = {
     mod_pref_msgr: 'Предпочтительный Мессенджер',
     mod_ph_name: 'Ваше Имя',
     mod_ph_name_ex: 'Иван',
-    mod_ph_phone: 'Номер Телефона',
+    mod_ph_phone: 'Номер Телефону',
     mod_ph_contact: 'Контактные Данные',
     mod_err_at: 'Должно начинаться с @',
     mod_err_email: 'Неверный формат email',
@@ -682,7 +691,7 @@ const translations = {
 
     srv_opt_ai_1: 'Конверсионный лендинг',
     srv_opt_ai_2: 'Кастомный веб-портал',
-    srv_opt_ai_3: 'Шаблонная разработка на чистом коде',
+    srv_opt_ai_3: 'Быстрый запуск на чистом коде',
 
     st_web: 'Веб-платформы',
     st_ai: 'Конверсионные сайты',
@@ -722,9 +731,9 @@ const translations = {
     mod_choose_design: 'Формат работы',
     mod_opt_custom_title: 'Проект под ключ',
     mod_opt_custom_desc: 'Уникальный дизайн и разработка с нуля.',
-    mod_opt_template_title: 'Шаблонная разработка',
-    mod_opt_template_desc: 'Готовая структура на чистом коде без конструкторов.',
-    mod_opt_layout_title: 'По вашему шаблону',
+    mod_opt_template_title: 'Быстрый запуск',
+    mod_opt_template_desc: 'Проверенная продающая структура на чистом коде без конструкторов.',
+    mod_opt_layout_title: 'По вашему макету',
     mod_opt_layout_desc: 'Сверстаем и запустим ваш готовый дизайн-макет.',
 
     cmp_kicker: 'МЫ ПРОТИВ КОНСТРУКТОРОВ',
@@ -773,7 +782,7 @@ const translations = {
     ba_kicker: 'СТАТИСТИКА GOOGLE',
     ba_title: '75% закрывают неудобный сайт',
     ba_sub_before: 'Люди уходят, если ',
-    ba_sub_accent: 'не понимают, как купить',
+    ba_sub_accent: 'не понимают, как купити',
     ba_sub_after: '. Потяните ползунок и сравните.',
     ba_aria_slider: 'Сравнить сайты до и после',
     ba_cta: 'ОБНОВИТЬ МОЙ САЙТ',
@@ -886,7 +895,7 @@ const translations = {
     ai_sub1_t: 'Чистий код замість CMS',
     ai_sub1_b: 'Без важких шаблонів.',
     ai_sub1_d: 'Легка архітектура, створена для максимальної швидкості та конверсії.',
-    ai_sub2_t: 'Шаблонна розробка на коді',
+    ai_sub2_t: 'Перевірена архітектура на коді',
     ai_sub2_b: 'Без конструкторів.',
     ai_sub2_d: 'Адаптуємо перевірену продаючу структуру на чистому коді та швидких серверах.',
     ai_sub3_t: 'Швидкісний хостинг',
@@ -907,7 +916,7 @@ const translations = {
     pl_l_med: 'Середній',
     pl_l_comp: 'Складний',
     pl_l_large: 'Масштабний',
-    pr_type_template_desc: 'Беремо перевірений шаблон, який продає, і адаптуємо під ваш бізнес.',
+    pr_type_template_desc: 'Беремо перевірену структуру, яка доводить клієнта до заявки, та адаптуємо під ваш бізнес.',
     pr_type_layout_desc: 'У вас уже є готовий макет сайту. Ми напишемо чистий код, додамо функціонал і оживимо його.',
     pr_type_custom_desc: 'Від унікального дизайну до потрібного вам функціоналу. Рішення для нестандартних завдань.',
     pr_tpl_simp_desc: 'Односторінковий сайт для швидкого старту. Базове налаштування та запуск за кілька днів.',
@@ -1031,7 +1040,7 @@ const translations = {
 
     srv_opt_ai_1: 'Конверсійний лендінг',
     srv_opt_ai_2: 'Кастомний веб-портал',
-    srv_opt_ai_3: 'Шаблонна розробка на чистому коді',
+    srv_opt_ai_3: 'Швидкий запуск на чистому коді',
 
     st_web: 'Веб-платформи',
     st_ai: 'Конверсійні сайти',
@@ -1045,7 +1054,7 @@ const translations = {
     exp_card2_q: 'Повільні конструктори ріжуть конверсію?',
     exp_card2_desc: 'Пишемо 100% чистий код без конструкторів і розміщуємо на швидкісних серверах.',
     exp_card3_title: 'Сайти під ключ',
-    exp_card3_q: 'Потрібен сайт, що виділяє серед конкурентів?',
+    exp_card3_q: 'Потрібен сайт, що виділяє среди конкурентів?',
     exp_card3_desc: 'Створюємо продаючий дизайн та чистий код, який перетворює трафік на клієнтів.',
     exp_btn_calc: 'РОЗРАХУВАТИ ВАРТІСТЬ',
 
@@ -1071,8 +1080,8 @@ const translations = {
     mod_choose_design: 'Формат роботи',
     mod_opt_custom_title: 'Проєкт под ключ',
     mod_opt_custom_desc: 'Унікальний дизайн і розробка з нуля.',
-    mod_opt_template_title: 'Шаблонна розробка',
-    mod_opt_template_desc: 'Готова структура на чистому коді без конструкторів.',
+    mod_opt_template_title: 'Швидкий запуск',
+    mod_opt_template_desc: 'Перевірена продаюча структура на чистому коді без конструкторів.',
     mod_opt_layout_title: 'За вашим макетом',
     mod_opt_layout_desc: 'Зверстаємо та запустимо ваш готовий дизайн-макет.',
 
@@ -1084,7 +1093,7 @@ const translations = {
     cmp_col_crit: 'Що порівнюємо',
     cmp_cta: 'Обговорити проєкт',
     cmp_r1_crit: 'Щомісячні платежі',
-    cmp_r1_our: '$0 на місяць — ви платите один раз за створення сайта, без вічної оренди.',
+    cmp_r1_our: '$0 на місяць — вы платите один раз за створення сайта, без вічної оренди.',
     cmp_r2_crit: 'Кому належить сайт',
     cmp_r2_our: 'На 100% ваш назавжди — сайт належить лише вам, його ніхто не вимкне.',
     cmp_r3_crit: 'Комісія з ваших продажів',
@@ -1092,7 +1101,7 @@ const translations = {
     cmp_r4_crit: 'Швидкість на телефоні',
     cmp_r4_our: 'Відкривається миттєво — клієнти не чекають завантаження і не йдуть до конкурентів.',
     cmp_r5_crit: 'Дизайн і враження',
-    cmp_r5_our: 'Індивідуальний дизайн під вас — сайт виглядає дорого та викликає довіру з першої секунди.',
+    cmp_r5_our: 'Індивідуальний дизайн под вас — сайт виглядає дорого та викликає довіру з першої секунди.',
     cmp_shopify_1: 'Від $39 до $399 щомісяця за сам сервіс + ще $100–$300/міс за нужные функции.',
     cmp_shopify_2: 'Ви берете магазин в оренду: перестали платить щомісяця — его одразу закрили.',
     cmp_shopify_3: 'Забирає до 2% з кожного вашого продажу зверху, окрім звичайної комісії банку.',
@@ -1101,23 +1110,23 @@ const translations = {
     cmp_webflow_1: 'Від $29 до $212 щомісяця просто за те, щоб сайт працював і не вимикався.',
     cmp_webflow_2: 'Ви прив’язані до сервісу: перенести готовий робочий сайт к себе неможливо.',
     cmp_webflow_3: 'Забирає до 2% с каждого заказа й обмежує, скільки товаров можно додати.',
-    cmp_webflow_4: 'Коли на сайті багато сторінок і товаров, усе починає помітно пригальмовувати.',
+    cmp_webflow_4: 'Коли на сайті багато сторінок и товаров, усе починає помітно пригальмовувати.',
     cmp_webflow_5: 'Будь-яка нестандартна ідея чи складний калькулятор вимагають дорогих доробок.',
     cmp_wix_1: 'Від $17 до $159 щомісяця довічно, інакше на вашому сайті буде чужа реклама.',
-    cmp_wix_2: 'Сайт назавжди замкнений усередині Wix — забрати його собі чи перенести неможливо.',
-    cmp_wix_3: 'Бере підвищений відсоток із кожної оплати й обмежує зручні способи прийому грошей.',
+    cmp_wix_2: 'Сайт навсегда замкнений усередині Wix — забрати його собі чи перенести неможливо.',
+    cmp_wix_3: 'Бере підвищений відсоток із кожної оплаты й обмежує зручні способи прийому грошей.',
     cmp_wix_4: 'Сайти на Wix важко вантажаться на телефонах, через що клієнти йдуть і Google гірше їх показує.',
     cmp_wix_5: 'Шаблонні блоки та застарілі ефекти, які одразу видають дешевий конструктор.',
     cmp_tilda_1: '$15–$30 щомісяця за кожен сайт + платні сервіси для прийому заявок і оплат.',
-    cmp_tilda_2: 'Сайт працює, пока ви платите оренду. Забули оплатити тариф — сайт зник із мережі.',
+    cmp_tilda_2: 'Сайт работает, пока ви платите оренду. Забыли оплатити тариф — сайт зник із мережі.',
     cmp_tilda_3: 'Незручний кошик для великих продажів и жорсткі обмеження по кількості товаров.',
-    cmp_tilda_4: 'На телефоні насичені сторінки вантажаться довго — частина людей закриває сайт, не дочекавшись.',
+    cmp_tilda_4: 'На телефоне насыщенные страницы вантажаться довго — частина людей закриває сайт, не дочекавшись.',
     cmp_tilda_5: 'Однотипні блоки, які ваши клієнти бачили уже на сотнях інших сайтів.',
     cmp_wordpress_1: 'Постійні витрати на платні шаблоны, доповнення та майстра, який усе це лагодить.',
     cmp_wordpress_2: 'Формально сайт ваш, но він тримається на чужих доповненнях — одне оновлення може все сломать.',
     cmp_wordpress_3: 'Щоб приймати оплаты, розстрочки та вести облік замовлень, потрібно докуповувати платні модулі.',
     cmp_wordpress_4: 'Без дорогого налаштування та постійного чищення сайт із часом починає сильно гальмувати.',
-    cmp_wordpress_5: 'Часто зламують через застарілі доповнення, а після оновлень може поїхати вигляд сторінок.',
+    cmp_wordpress_5: 'Часто зламують через устаревшие доповнення, а після оновлень може поїхати вигляд сторінок.',
 
     ba_kicker: 'СТАТИСТИКА GOOGLE',
     ba_title: '75% закривають незручний сайт',
@@ -1235,7 +1244,7 @@ const translations = {
     ai_sub1_t: 'CMS Yerine Temiz Kod',
     ai_sub1_b: 'Ağır şablonlar yok.',
     ai_sub1_d: 'Maksimum hız ve dönüşüm için geliştirilmiş hafif mimari.',
-    ai_sub2_t: 'Temiz Kodlu Şablonlar',
+    ai_sub2_t: 'Kanıtlanmış Temiz Kod Mimarisi',
     ai_sub2_b: 'Oluşturucusuz hızlı yayın.',
     ai_sub2_d: 'Temiz kod ve hızlı sunucularla uyarlanan dönüşüm odaklı yapılar.',
     ai_sub3_t: 'Yüksek Hızlı Sunucular',
@@ -1256,7 +1265,7 @@ const translations = {
     pl_l_med: 'Orta',
     pl_l_comp: 'Karmaşık',
     pl_l_large: 'Büyük Ölçekli',
-    pr_type_template_desc: 'Satış getiren kanıtlanmış bir şablonu alıyor ve işletmenize uyarlıyoruz.',
+    pr_type_template_desc: 'Satış getiren kanıtlanmış bir mimariyi alıyor ve işletmenize uyarlıyoruz.',
     pr_type_layout_desc: 'Hazır bir web sitesi tasarımınız zaten var. Temiz kod yazıyor, işlevsellik ekliyor ve onu hayata geçiriyoruz.',
     pr_type_custom_desc: 'Benzersiz tasarımdan ihtiyacınız olan işlevselliğe kadar. Standart dışı görevler için çözüm.',
     pr_tpl_simp_desc: 'Hızlı başlangıç için tek sayfalık web sitesi. Temel kurulum ve birkaç gün içinde yayına alma.',
@@ -1380,7 +1389,7 @@ const translations = {
 
     srv_opt_ai_1: 'Dönüşüm Odaklı Açılış Sayfası',
     srv_opt_ai_2: 'Özel Web Portalı',
-    srv_opt_ai_3: 'Temiz Kodlu Şablon Geliştirme',
+    srv_opt_ai_3: 'Temiz Kodla Hızlı Başlangıç',
 
     st_web: 'Web Platformları',
     st_ai: 'Dönüşüm Odaklı Siteler',
@@ -1420,8 +1429,8 @@ const translations = {
     mod_choose_design: 'Proje Türü',
     mod_opt_custom_title: 'Anahtar Teslim Proje',
     mod_opt_custom_desc: 'Sıfırdan benzersiz tasarım ve geliştirme.',
-    mod_opt_template_title: 'Şablon Geliştirme',
-    mod_opt_template_desc: 'Sayfa oluşturucusuz, temiz kodlu hazır yapı.',
+    mod_opt_template_title: 'Hızlı Başlangıç',
+    mod_opt_template_desc: 'Sayfa oluşturucusuz, temiz kodlu kanıtlanmış dönüşüm yapısı.',
     mod_opt_layout_title: 'Sizin Şablonunuza Göre',
     mod_opt_layout_desc: 'Hazır tasarımınızı kodlayıp yayına alıyoruz.',
 
@@ -1584,7 +1593,7 @@ const translations = {
     ai_sub1_t: 'Sauberer Code statt CMS',
     ai_sub1_b: 'Ohne aufgeblähte Vorlagen.',
     ai_sub1_d: 'Leichte Architektur für maximale Geschwindigkeit und Conversion.',
-    ai_sub2_t: 'Vorlagen auf sauberem Code',
+    ai_sub2_t: 'Bewährte Clean-Code-Architektur',
     ai_sub2_b: 'Ohne Baukästen.',
     ai_sub2_d: 'Bewährte Verkaufsstrukturen auf sauberem Code und schnellen Servern.',
     ai_sub3_t: 'High-Speed Hosting',
@@ -1605,7 +1614,7 @@ const translations = {
     pl_l_med: 'Mittel',
     pl_l_comp: 'Komplex',
     pl_l_large: 'Großskaliert',
-    pr_type_template_desc: 'Wir nehmen eine bewährte, verkaufsstarke Vorlage und passen sie individuell an Ihr Unternehmen an.',
+    pr_type_template_desc: 'Wir nehmen eine bewährte, verkaufsstarke Architektur und passen sie individuell an Ihr Unternehmen an.',
     pr_type_layout_desc: 'Sie haben bereits ein fertiges Website-Layout. Wir schreiben sauberen Code, fügen Funktionen hinzu und erwecken es zum Leben.',
     pr_type_custom_desc: 'Vom einzigartigen Design bis zur genau benötigten Funktionalität. Die Lösung für anspruchsvolle Aufgaben.',
     pr_tpl_simp_desc: 'One-Page-Website für einen schnellen Start. Grundeinrichtung und Launch innerhalb weniger Tage.',
@@ -1729,7 +1738,7 @@ const translations = {
 
     srv_opt_ai_1: 'Conversion-Landingpage',
     srv_opt_ai_2: 'Individuelles Webportal',
-    srv_opt_ai_3: 'Vorlagenentwicklung auf sauberem Code',
+    srv_opt_ai_3: 'Express-Start auf sauberem Code',
 
     st_web: 'Web-Plattformen',
     st_ai: 'Conversion-Websites',
@@ -1769,8 +1778,8 @@ const translations = {
     mod_choose_design: 'Projekttyp',
     mod_opt_custom_title: 'Schlüsselfertiges Projekt',
     mod_opt_custom_desc: 'Einzigartiges Design und Entwicklung von Grund auf.',
-    mod_opt_template_title: 'Vorlagenbasierte Entwicklung',
-    mod_opt_template_desc: 'Bewährte Struktur auf sauberem Code ohne Baukästen.',
+    mod_opt_template_title: 'Express-Start',
+    mod_opt_template_desc: 'Bewährte Verkaufsstruktur auf sauberem Code ohne Baukästen.',
     mod_opt_layout_title: 'Nach Ihrer Vorlage',
     mod_opt_layout_desc: 'Wir programmieren und starten Ihr fertiges Design.',
 
@@ -1933,7 +1942,7 @@ const translations = {
     ai_sub1_t: 'Code Propre au lieu de CMS',
     ai_sub1_b: 'Sans modèles lourds.',
     ai_sub1_d: 'Architecture légère conçue pour un maximum de vitesse et de conversion.',
-    ai_sub2_t: 'Modèles en Code Propre',
+    ai_sub2_t: 'Architecture Éprouvée en Code Propre',
     ai_sub2_b: 'Sans constructeurs.',
     ai_sub2_d: 'Structures éprouvées développées en code propre sur des serveurs rapides.',
     ai_sub3_t: 'Hébergement Haute Vitesse',
@@ -1954,7 +1963,7 @@ const translations = {
     pl_l_med: 'Moyen',
     pl_l_comp: 'Complexe',
     pl_l_large: 'Grande échelle',
-    pr_type_template_desc: 'Nous prenons un modèle éprouvé qui vend et nous l’adaptons à votre entreprise.',
+    pr_type_template_desc: 'Nous prenons une architecture éprouvée qui convertit et nous l’adaptons à votre entreprise.',
     pr_type_layout_desc: 'Vous avez déjà une maquette prête. Nous écrivons un code propre, ajoutons les fonctionnalités et lui donnons vie.',
     pr_type_custom_desc: 'Du design unique aux fonctionnalités dont vous avez besoin. La solution pour les projets sur mesure.',
     pr_tpl_simp_desc: 'Site one-page pour un démarrage rapide. Configuration de base et lancement en quelques jours.',
@@ -2078,7 +2087,7 @@ const translations = {
 
     srv_opt_ai_1: 'Landing Page Haute Conversion',
     srv_opt_ai_2: 'Portail Web Sur Mesure',
-    srv_opt_ai_3: 'Développement sur Modèle en Code Propre',
+    srv_opt_ai_3: 'Lancement Express en Code Propre',
 
     st_web: 'Plateformes Web',
     st_ai: 'Sites de Conversion',
@@ -2118,7 +2127,7 @@ const translations = {
     mod_choose_design: 'Type de projet',
     mod_opt_custom_title: 'Projet Clé en Main',
     mod_opt_custom_desc: 'Design unique et développement sur mesure.',
-    mod_opt_template_title: 'Développement sur Modèle',
+    mod_opt_template_title: 'Lancement Express',
     mod_opt_template_desc: 'Structure éprouvée en code propre sans constructeurs.',
     mod_opt_layout_title: 'Selon Votre Maquette',
     mod_opt_layout_desc: 'Nous codons et lançons votre maquette prête.',
@@ -2282,7 +2291,7 @@ const translations = {
     ai_sub1_t: 'Código Limpio en lugar de CMS',
     ai_sub1_b: 'Sin plantillas pesadas.',
     ai_sub1_d: 'Arquitectura ligera diseñada para máxima velocidad y conversión.',
-    ai_sub2_t: 'Plantillas en Código Limpio',
+    ai_sub2_t: 'Arquitectura Probada en Código Limpio',
     ai_sub2_b: 'Sin constructores.',
     ai_sub2_d: 'Estructuras probadas desarrolladas en código limpio y servidores rápidos.',
     ai_sub3_t: 'Hosting de Alta Velocidad',
@@ -2303,7 +2312,7 @@ const translations = {
     pl_l_med: 'Medio',
     pl_l_comp: 'Complejo',
     pl_l_large: 'Gran escala',
-    pr_type_template_desc: 'Tomamos una plantilla probada que vende y la adaptamos a tu negocio.',
+    pr_type_template_desc: 'Tomamos una arquitectura probada que convierte y la adaptamos a tu negocio.',
     pr_type_layout_desc: 'Ya tienes un diseño listo de tu web. Escribimos código limpio, añadimos funcionalidad y le damos vida.',
     pr_type_custom_desc: 'Desde un diseño único hasta la funcionalidad exacta que necesitas. La solución para proyectos a medida.',
     pr_tpl_simp_desc: 'Sitio web de una página para un inicio rápido. Configuración básica y lanzamiento en pocos días.',
@@ -2427,7 +2436,7 @@ const translations = {
 
     srv_opt_ai_1: 'Landing Page de Alta Conversión',
     srv_opt_ai_2: 'Portal Web a Medida',
-    srv_opt_ai_3: 'Desarrollo con Plantilla en Código Limpio',
+    srv_opt_ai_3: 'Lanzamiento Rápido en Código Limpio',
 
     st_web: 'Plataformas Web',
     st_ai: 'Sitios de Conversión',
@@ -2467,7 +2476,7 @@ const translations = {
     mod_choose_design: 'Tipo de proyecto',
     mod_opt_custom_title: 'Proyecto Clave en Mano',
     mod_opt_custom_desc: 'Diseño único y desarrollo desde cero.',
-    mod_opt_template_title: 'Desarrollo con Plantilla',
+    mod_opt_template_title: 'Lanzamiento Rápido',
     mod_opt_template_desc: 'Estructura probada en código limpio sin constructores.',
     mod_opt_layout_title: 'Según su Maqueta',
     mod_opt_layout_desc: 'Programamos y lanzamos su diseño ya listo.',

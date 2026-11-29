@@ -46,7 +46,7 @@
         <div class="cards-wrapper gpu-scroll" ref="scrollContainer" @scroll="onCarouselScroll">
           <div
             v-for="(plan, index) in currentPlans"
-            :key="activeType + '-' + plan.name" 
+            :key="activeType + '-' + plan.nameKey" 
             class="card-wrapper"
             @click="openModalWithPlan(plan)"
             v-memo="[isDesktop, index === activeMobileIndex, activeType, currentLang.code]"
@@ -121,22 +121,25 @@ import { t, currentLang } from "../composables/useLanguage";
 
 const ContactModal = defineAsyncComponent(() => import("./ContactModal.vue"));
 
+// Рынки с базовой ценовой сеткой; остальные языки (EN, DE, FR, ES) получают западный прайс
+const LOCAL_MARKET_LANGS = ["UA", "RU", "TR"];
+
 const designTypes = [
-  { key: 'template', titleKey: 'mod_opt_template_title', defTitle: 'Шаблонна розробка' },
+  { key: 'template', titleKey: 'mod_opt_template_title', defTitle: 'Швидкий запуск' },
   { key: 'layout', titleKey: 'mod_opt_layout_title', defTitle: 'За вашим макетом' },
   { key: 'custom', titleKey: 'mod_opt_custom_title', defTitle: 'Проєкт під ключ' }
 ];
 
 const typeDescriptions = {
   template: {
-    EN: "We take a proven, high-converting template and adapt it specifically for your business.",
-    RU: "Берем проверенный шаблон, который продает, и адаптируем под ваш бизнес.",
-    UA: "Беремо перевірений шаблон, який продає, та адаптуємо під ваш бізнес."
+    EN: "We take a proven, high-converting architecture and tailor it specifically for your business.",
+    RU: "Берем проверенную структуру, которая доводит клиента до заявки, и адаптируем под ваш бизнес.",
+    UA: "Беремо перевірену структуру, яка доводить клієнта до заявки, та адаптуємо під ваш бізнес."
   },
   layout: {
     EN: "You already have a website layout. We will write clean code, add functionality, and bring it to life.",
     RU: "У вас уже есть готовый макет сайта. Мы напишем чистый код, добавим функционал и оживим его.",
-    UA: "У вас вже є готовий макет сайту. Ми напишем чистий код, додамо функціонал та оживимо його."
+    UA: "У вас вже є готовий макет сайту. Ми напишемо чистий код, додамо функціонал та оживимо його."
   },
   custom: {
     EN: "From unique design to the exact functionality you need. A solution for non-standard tasks.",
@@ -147,28 +150,127 @@ const typeDescriptions = {
 
 const pricingData = {
   template: [
-    { nameKey: "pl_n_simp", labelKey: "pl_l_simp", priceRange: "$300 - $600", originalName: "Simple Project", defLabel: "Base",
-      desc: { RU: "Одностраничный сайт для быстрого старта. Базовая настройка и запуск за несколько дней.", EN: "Single-page site for a quick start. Basic setup and launch in a few days.", UA: "Односторінковий сайт для швидкого старту. Базове налаштування та запуск за кілька днів." } },
-    { nameKey: "pl_n_med", labelKey: "pl_l_med", priceRange: "$700 - $1,200", originalName: "Medium Project", defLabel: "Optimal",
-      desc: { RU: "Многостраничный сайт или небольшой магазин. Удобная панель управления и корзина для заказов.", EN: "Multi-page site or small store. Convenient control panel and shopping cart.", UA: "Багатосторінковий сайт або невеликий магазин. Зручна панель управления та кошик для замовлень." } },
-    { nameKey: "pl_n_comp", labelKey: "pl_l_comp", priceRange: "$1,400 - $2,500+", originalName: "Complex Project", defLabel: "Pro",
-      desc: { RU: "Крупный портал с каталогом, личным кабинетом для клиентов и подключением онлайн-оплат.", EN: "Large portal with a catalog, personal client accounts, and online payment integration.", UA: "Великий портал з каталогом, особистим кабінетом для клієнтів та підключенням онлайн-оплат." } }
+    {
+      nameKey: "pl_n_simp",
+      labelKey: "pl_l_simp",
+      basePrice: "$300 - $600",
+      globalPrice: "$1,200 - $2,000",
+      originalName: "Simple Project",
+      defLabel: "Base",
+      desc: {
+        RU: "Одностраничный сайт для быстрого старта. Базовая настройка и запуск за несколько дней.",
+        EN: "Single-page site for a quick start. Basic setup and launch in a few days.",
+        UA: "Односторінковий сайт для швидкого старту. Базове налаштування та запуск за кілька днів."
+      }
+    },
+    {
+      nameKey: "pl_n_med",
+      labelKey: "pl_l_med",
+      basePrice: "$700 - $1,200",
+      globalPrice: "$2,500 - $4,500",
+      originalName: "Medium Project",
+      defLabel: "Optimal",
+      desc: {
+        RU: "Многостраничный сайт или небольшой магазин. Удобная панель управления и корзина для заказов.",
+        EN: "Multi-page site or small store. Convenient control panel and shopping cart.",
+        UA: "Багатосторінковий сайт або невеликий магазин. Зручна панель управління та кошик для замовлень."
+      }
+    },
+    {
+      nameKey: "pl_n_comp",
+      labelKey: "pl_l_comp",
+      basePrice: "$1,400 - $2,500+",
+      globalPrice: "$5,000 - $8,500+",
+      originalName: "Complex Project",
+      defLabel: "Pro",
+      desc: {
+        RU: "Крупный портал с каталогом, личным кабинетом для клиентов и подключением онлайн-оплат.",
+        EN: "Large portal with a catalog, personal client accounts, and online payment integration.",
+        UA: "Великий портал з каталогом, особистим кабінетом для клієнтів та підключенням онлайн-оплат."
+      }
+    }
   ],
   layout: [
-    { nameKey: "pl_n_simp", labelKey: "pl_l_simp", priceRange: "$400 - $800", originalName: "Simple Project", defLabel: "Base",
-      desc: { RU: "Точный перенос вашего дизайна в интернет. Одностраничный сайт, который быстро работает на всех устройствах.", EN: "Exact transfer of your design to the web. A fast single-page site for all devices.", UA: "Точне перенесення вашого дизайну в інтернет. Односторінковий сайт, який швидко працює на всіх пристроях." } },
-    { nameKey: "pl_n_med", labelKey: "pl_l_med", priceRange: "$900 - $1,800", originalName: "Medium Project", defLabel: "Optimal",
-      desc: { RU: "Несколько страниц, плавные анимации и подключение системы для самостоятельного изменения текста и фото.", EN: "Multiple pages, smooth animations, and a system to easily edit text and photos yourself.", UA: "Кілька сторінок, плавні анімації та підключення системи для самостійної зміни тексту й фото." } },
-    { nameKey: "pl_n_comp", labelKey: "pl_l_comp", priceRange: "$2,000 - $4,000+", originalName: "Complex Project", defLabel: "Pro",
-      desc: { RU: "Сложная логика, регистрация пользователей и объединение вашего макета с бизнес-процессами компании.", EN: "Complex logic, user registration, and connecting your design to business processes.", UA: "Складна логіка, реєстрація користувачів та об'єднання вашого макету з бізнес-процесами компанії." } }
+    {
+      nameKey: "pl_n_simp",
+      labelKey: "pl_l_simp",
+      basePrice: "$400 - $800",
+      globalPrice: "$1,500 - $2,800",
+      originalName: "Simple Project",
+      defLabel: "Base",
+      desc: {
+        RU: "Точный перенос вашего дизайна в интернет. Одностраничный сайт, который быстро работает на всех устройствах.",
+        EN: "Exact transfer of your design to the web. A fast single-page site for all devices.",
+        UA: "Точне перенесення вашого дизайну в інтернет. Односторінковий сайт, який швидко працює на всіх пристроях."
+      }
+    },
+    {
+      nameKey: "pl_n_med",
+      labelKey: "pl_l_med",
+      basePrice: "$900 - $1,800",
+      globalPrice: "$3,200 - $6,000",
+      originalName: "Medium Project",
+      defLabel: "Optimal",
+      desc: {
+        RU: "Несколько страниц, плавные анимации и подключение системы для самостоятельного изменения текста и фото.",
+        EN: "Multiple pages, smooth animations, and a system to easily edit text and photos yourself.",
+        UA: "Кілька сторінок, плавні анімації та підключення системи для самостійної зміни тексту й фото."
+      }
+    },
+    {
+      nameKey: "pl_n_comp",
+      labelKey: "pl_l_comp",
+      basePrice: "$2,000 - $4,000+",
+      globalPrice: "$6,500 - $12,000+",
+      originalName: "Complex Project",
+      defLabel: "Pro",
+      desc: {
+        RU: "Сложная логика, регистрация пользователей и объединение вашего макета с бизнес-процессами компании.",
+        EN: "Complex logic, user registration, and connecting your design to business processes.",
+        UA: "Складна логіка, реєстрація користувачів та об'єднання вашого макету з бізнес-процесами компанії."
+      }
+    }
   ],
   custom: [
-    { nameKey: "pl_n_simp", labelKey: "pl_l_simp", priceRange: "$800 - $1,500", originalName: "Simple Project", defLabel: "Base",
-      desc: { RU: "Разработка дизайна с нуля под ваш стиль. Эксклюзивный одностраничный сайт, выделяющий вас среди конкурентов.", EN: "Custom design from scratch. An exclusive single-page site that makes you stand out.", UA: "Розробка дизайну з нуля под ваш стиль. Ексклюзивний односторінковий сайт, що виділяє вас серед конкурентів." } },
-    { nameKey: "pl_n_med", labelKey: "pl_l_med", priceRange: "$1,500 - $3,500", originalName: "Medium Project", defLabel: "Optimal",
-      desc: { RU: "Премиальный многостраничный сайт. Уникальные эффекты, панель управления и автоматический сбор заявок клиентов.", EN: "Premium multi-page site. Unique effects, management panel, and automatic lead collection.", UA: "Преміальний багатосторінковий сайт. Унікальні ефекти, панель управління та автоматичний збір збір заявок клієнтів." } },
-    { nameKey: "pl_n_comp", labelKey: "pl_l_comp", priceRange: "$3,500 - $6,000+", originalName: "Complex Project", defLabel: "Pro",
-      desc: { RU: "Полноценная платформа. Личные кабинеты, надежная защита данных, автоматизация продаж и любой нестандартный функционал.", EN: "Full-scale platform. Personal accounts, high security, sales automation, and any custom features.", UA: "Повноцінна платформа. Особисті кабінети, надійний захист даних, автоматизация продажів та будь-який нестандартний функціонал." } }
+    {
+      nameKey: "pl_n_simp",
+      labelKey: "pl_l_simp",
+      basePrice: "$800 - $1,500",
+      globalPrice: "$3,000 - $5,500",
+      originalName: "Simple Project",
+      defLabel: "Base",
+      desc: {
+        RU: "Разработка дизайна с нуля под ваш стиль. Эксклюзивный одностраничный сайт, выделяющий вас среди конкурентов.",
+        EN: "Custom design from scratch. An exclusive single-page site that makes you stand out.",
+        UA: "Розробка дизайну з нуля під ваш стиль. Ексклюзивний односторінковий сайт, що виділяє вас серед конкурентів."
+      }
+    },
+    {
+      nameKey: "pl_n_med",
+      labelKey: "pl_l_med",
+      basePrice: "$1,500 - $3,500",
+      globalPrice: "$6,000 - $12,000",
+      originalName: "Medium Project",
+      defLabel: "Optimal",
+      desc: {
+        RU: "Премиальный многостраничный сайт. Уникальные эффекты, панель управления и автоматический сбор заявок клиентов.",
+        EN: "Premium multi-page site. Unique effects, management panel, and automatic lead collection.",
+        UA: "Преміальний багатосторінковий сайт. Унікальні ефекти, панель управління та автоматичний збір заявок клієнтів."
+      }
+    },
+    {
+      nameKey: "pl_n_comp",
+      labelKey: "pl_l_comp",
+      basePrice: "$3,500 - $6,000+",
+      globalPrice: "$15,000 - $30,000+",
+      originalName: "Complex Project",
+      defLabel: "Pro",
+      desc: {
+        RU: "Полноценная платформа. Личные кабинеты, надежная защита данных, автоматизация продаж и любой нестандартный функционал.",
+        EN: "Full-scale platform. Personal accounts, high security, sales automation, and any custom features.",
+        UA: "Повноцінна платформа. Особисті кабінети, надійний захист даних, автоматизація продажів та будь-який нестандартний функціонал."
+      }
+    }
   ]
 };
 
@@ -215,19 +317,20 @@ watch([pricingTitle, () => currentLang.value.code], () => {
 });
 
 const currentTypeDescription = computed(() => {
-  const code = currentLang.value.code;
+  const code = (currentLang.value?.code || 'EN').toUpperCase();
   const descGroup = typeDescriptions[activeType.value];
   return descGroup[code] || descGroup['EN']; 
 });
 
 const currentPlans = computed(() => {
-  const code = currentLang.value.code;
+  const code = (currentLang.value?.code || 'EN').toUpperCase();
+  const isLocalMarket = LOCAL_MARKET_LANGS.includes(code);
   const plansArray = pricingData[activeType.value] || pricingData['template'];
   
   return plansArray.map(p => ({
     nameKey: p.nameKey,
     labelKey: p.labelKey,
-    priceRange: p.priceRange,
+    priceRange: isLocalMarket ? p.basePrice : p.globalPrice,
     originalName: p.originalName,
     defLabel: p.defLabel,
     desc: p.desc[code] || p.desc['EN']
