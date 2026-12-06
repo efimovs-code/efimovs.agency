@@ -285,7 +285,7 @@ const baseCases = [
     link: 'https://geometriya-web.vercel.app/',
     year: '2026',
     isMobileApp: false,
-    images: ['/images/geometriya-1.png', '/images/geometriya-2.png', '/images/geometriya-3.png', '/images/geometriya-4.png'],
+    images: ['/images/geometriya-1.jpg', '/images/geometriya-1.png', '/images/geometriya-2.png', '/images/geometriya-3.png', '/images/geometriya-4.png'],
   },
   {
     id: 'qr-cafe',
@@ -850,7 +850,7 @@ onBeforeUnmount(() => {
 .case-visual-hero {
   position: relative;
   width: 100%;
-  aspect-ratio: 16 / 9;
+  aspect-ratio: 16 / 10;
   border-radius: 24px;
   overflow: hidden;
   background: #09090b;
@@ -1344,7 +1344,7 @@ onBeforeUnmount(() => {
   }
 
   .case-visual-hero {
-    aspect-ratio: 16 / 9;
+    aspect-ratio: 16 / 10;
     border-radius: 16px;
     margin-bottom: 24px;
   }

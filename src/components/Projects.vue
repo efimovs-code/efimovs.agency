@@ -139,7 +139,7 @@ const featuredProjects = computed(() => [
     link: '/portfolio#geometriya',
     title: t('proj2_title'),
     task: t('proj2_task'),
-    image: '/images/geometriya-1.png',
+    image: '/images/geometriya-1.jpg',
   },
   {
     id: 3,
@@ -371,10 +371,13 @@ onBeforeUnmount(() => {
 .image-box {
   position: relative;
   overflow: hidden;
+  isolation: isolate;
   background: #09090b;
   aspect-ratio: 16 / 10;
   border-radius: 20px;
   border: 1px solid rgba(255, 255, 255, 0.04);
+  transform: translate3d(0, 0, 0);
+  -webkit-mask-image: -webkit-radial-gradient(white, black);
   transition: border-color 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -389,7 +392,7 @@ onBeforeUnmount(() => {
     rgba(255, 255, 255, 0.12) 50%,
     transparent 55%
   );
-  transform: translateX(-100%);
+  transform: translate3d(-100%, 0, 0);
   z-index: 8;
   pointer-events: none;
   transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
@@ -400,6 +403,7 @@ onBeforeUnmount(() => {
   height: 100%;
   object-fit: cover;
   filter: grayscale(0.1) brightness(0.9);
+  transform: scale(1) translateZ(0);
   transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1), filter 0.8s ease;
 }
 
@@ -461,8 +465,9 @@ onBeforeUnmount(() => {
   padding: 16px 32px;
   border-radius: 100px;
   opacity: 0;
-  backdrop-filter: blur(0px);
-  transform: translateY(30px) scale(0.9);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transform: translate3d(0, 30px, 0) scale(0.9);
   transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1),
               opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1),
               background-color 0.3s ease,
@@ -492,15 +497,15 @@ onBeforeUnmount(() => {
 
   .project-item:hover .image-box {
     border-color: #e5e4e2;
-    transform: translateY(-8px);
+    transform: translate3d(0, -8px, 0);
   }
 
   .project-item:hover .image-box::after {
-    transform: translateX(100%);
+    transform: translate3d(100%, 0, 0);
   }
 
   .project-item:hover .image-box img {
-    transform: scale(1.06);
+    transform: scale(1.06) translateZ(0);
     filter: grayscale(0) brightness(1.05);
   }
 
@@ -510,8 +515,7 @@ onBeforeUnmount(() => {
 
   .project-item:hover .view-btn {
     opacity: 1;
-    backdrop-filter: blur(12px);
-    transform: translateY(0) scale(1);
+    transform: translate3d(0, 0, 0) scale(1);
     background: rgba(255, 255, 255, 0.12);
     will-change: transform, opacity;
   }
