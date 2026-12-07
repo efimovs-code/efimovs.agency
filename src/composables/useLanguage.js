@@ -14,6 +14,9 @@ export const languages = ref([
 // MARKETS WITH BASE PRICING TIER (OTHERS USE GLOBAL HIGH-TICKET TIER)
 export const LOCAL_MARKET_LANGS = ['UA', 'RU', 'TR'];
 
+// EUROPEAN MARKETS USING EURO CURRENCY
+export const EURO_MARKET_LANGS = ['DE', 'FR', 'ES'];
+
 // NORMALIZE LANGUAGE CODE (MAPS UK TO UA)
 const normalizeLangCode = (raw) => {
   if (!raw) return null;
@@ -54,6 +57,15 @@ export const isGlobalMarket = computed(() => {
   const code = (currentLang.value?.code || 'EN').toUpperCase();
   return !LOCAL_MARKET_LANGS.includes(code);
 });
+
+// TRUE FOR EUROPEAN MARKETS DISPLAYING PRICES IN EURO (DE, FR, ES)
+export const isEuroMarket = computed(() => {
+  const code = (currentLang.value?.code || 'EN').toUpperCase();
+  return EURO_MARKET_LANGS.includes(code);
+});
+
+// ACTIVE CURRENCY SYMBOL (€ FOR DE/FR/ES, $ FOR ALL OTHER MARKETS)
+export const currencySymbol = computed(() => (isEuroMarket.value ? '€' : '$'));
 
 // LOCALIZED SEO META DESCRIPTIONS
 const seoDescriptions = {
@@ -661,7 +673,7 @@ const translations = {
     mod_pref_msgr: 'Предпочтительный Мессенджер',
     mod_ph_name: 'Ваше Имя',
     mod_ph_name_ex: 'Иван',
-    mod_ph_phone: 'Номер Телефону',
+    mod_ph_phone: 'Номер Телефона',
     mod_ph_contact: 'Контактные Данные',
     mod_err_at: 'Должно начинаться с @',
     mod_err_email: 'Неверный формат email',
@@ -775,14 +787,14 @@ const translations = {
     cmp_tilda_5: 'Однотипные блоки, которые ваши клиенты видели уже на сотнях других сайтов.',
     cmp_wordpress_1: 'Постоянные траты на платные шаблоны, дополнения и мастера, который всё это чинит.',
     cmp_wordpress_2: 'Формально сайт ваш, но он держится на чужих дополнениях — одно обновление может всё сломать.',
-    cmp_wordpress_3: 'Чтобы принимать оплаты, рассрочки и вести учёт заказов, нужно докупоть платные модули.',
+    cmp_wordpress_3: 'Чтобы принимать оплаты, рассрочки и вести учёт заказов, нужно докупать платные модули.',
     cmp_wordpress_4: 'Без дорогой настройки и постоянной чистки сайт со временем начинает сильно тормозить.',
     cmp_wordpress_5: 'Часто взламывают через устаревшие дополнения, а после обновлений может съехать вёрстка.',
 
     ba_kicker: 'СТАТИСТИКА GOOGLE',
     ba_title: '75% закрывают неудобный сайт',
     ba_sub_before: 'Люди уходят, если ',
-    ba_sub_accent: 'не понимают, как купити',
+    ba_sub_accent: 'не понимают, как купить',
     ba_sub_after: '. Потяните ползунок и сравните.',
     ba_aria_slider: 'Сравнить сайты до и после',
     ba_cta: 'ОБНОВИТЬ МОЙ САЙТ',
@@ -792,7 +804,7 @@ const translations = {
     sim_title_2: 'до Telegram за 1.8 сек.',
     sim_sub: 'Мы делаем не просто страницы, а систему захвата клиентов без потерь. Протестуйте прямо сейчас.',
     sim_client_side: 'Глазами клиента',
-    sim_form_title: 'Отправьте тестову заявку',
+    sim_form_title: 'Отправьте тестовую заявку',
     sim_lbl_name: 'Имя клиента',
     sim_lbl_contact: 'Telegram или телефон',
     sim_lbl_service: 'Интересует услуга',
@@ -864,7 +876,7 @@ const translations = {
     web_sub1_d: 'Ідеально підходять для презентації продукту та збору заявок.',
     web_sub2_t: 'Інтернет-магазини',
     web_sub2_b: 'Готові сайти для торгівлі.',
-    web_sub2_d: 'Усе для запуска онлайн-продажів та безпечного прийому платежей.',
+    web_sub2_d: 'Усе для запуску онлайн-продажів та безпечного прийому платежів.',
     web_sub3_t: 'Офіційний сайт бізнесу',
     web_sub3_b: 'Багатосторінкові сайти.',
     web_sub3_d: 'Викличуть довіру у серйозних клієнтів та допоможуть знайти великих партнерів.',
@@ -891,7 +903,7 @@ const translations = {
     mob_sub3_b: 'Дві платформи одразу.',
     mob_sub3_d: 'Заощаджуйте бюджет, запустивши додаток відразу на iOS та Android.',
     ai_title: '100% Чистий Код',
-    ai_desc: 'Жодних конструкторов — швидкісні технології та надійні сервери.',
+    ai_desc: 'Жодних конструкторів — швидкісні технології та надійні сервери.',
     ai_sub1_t: 'Чистий код замість CMS',
     ai_sub1_b: 'Без важких шаблонів.',
     ai_sub1_d: 'Легка архітектура, створена для максимальної швидкості та конверсії.',
@@ -966,7 +978,7 @@ const translations = {
     port_challenge: 'Завдання',
     port_solution: 'Рішення',
     port_btn_live: 'Дивитися Проєкт',
-    port_btn_private: 'Закрыта Enterprise Система',
+    port_btn_private: 'Закрита Enterprise Система',
     port_title_nda: 'Захищено NDA',
     port_btn_load: 'Дивитися ще проєкти',
     port_cta_title: 'Готові спроєктувати свій успіх?',
@@ -1050,12 +1062,12 @@ const translations = {
     exp_card1_title: 'Конверсійні сайти',
     exp_card1_q: 'Ваш сайт не продає?',
     exp_card1_desc: 'Продуманий інтерфейс, що перетворює трафік на продажі.',
-    exp_card2_title: 'Разработка на чистому коді',
+    exp_card2_title: 'Розробка на чистому коді',
     exp_card2_q: 'Повільні конструктори ріжуть конверсію?',
     exp_card2_desc: 'Пишемо 100% чистий код без конструкторів і розміщуємо на швидкісних серверах.',
     exp_card3_title: 'Сайти під ключ',
-    exp_card3_q: 'Потрібен сайт, що виділяє среди конкурентів?',
-    exp_card3_desc: 'Створюємо продаючий дизайн та чистий код, який перетворює трафік на клієнтів.',
+    exp_card3_q: 'Потрібен сайт, що виділяє серед конкурентів?',
+    exp_card3_desc: 'Створюємо продаючий дизайн та чистый код, який перетворює трафік на клієнтів.',
     exp_btn_calc: 'РОЗРАХУВАТИ ВАРТІСТЬ',
 
     srv_land: 'Лендінги',
@@ -1078,7 +1090,7 @@ const translations = {
     new_exp_card2_desc: 'Розробляємо кастомні веб-портали, особисті кабінети та калькулятори на швидкому стеку Vue.js без використання конструкторів.',
 
     mod_choose_design: 'Формат роботи',
-    mod_opt_custom_title: 'Проєкт под ключ',
+    mod_opt_custom_title: 'Проєкт під ключ',
     mod_opt_custom_desc: 'Унікальний дизайн і розробка з нуля.',
     mod_opt_template_title: 'Швидкий запуск',
     mod_opt_template_desc: 'Перевірена продаюча структура на чистому коді без конструкторів.',
@@ -1093,7 +1105,7 @@ const translations = {
     cmp_col_crit: 'Що порівнюємо',
     cmp_cta: 'Обговорити проєкт',
     cmp_r1_crit: 'Щомісячні платежі',
-    cmp_r1_our: '$0 на місяць — вы платите один раз за створення сайта, без вічної оренди.',
+    cmp_r1_our: '$0 на місяць — ви платите один раз за створення сайту, без вічної оренди.',
     cmp_r2_crit: 'Кому належить сайт',
     cmp_r2_our: 'На 100% ваш назавжди — сайт належить лише вам, його ніхто не вимкне.',
     cmp_r3_crit: 'Комісія з ваших продажів',
@@ -1101,32 +1113,32 @@ const translations = {
     cmp_r4_crit: 'Швидкість на телефоні',
     cmp_r4_our: 'Відкривається миттєво — клієнти не чекають завантаження і не йдуть до конкурентів.',
     cmp_r5_crit: 'Дизайн і враження',
-    cmp_r5_our: 'Індивідуальний дизайн под вас — сайт виглядає дорого та викликає довіру з першої секунди.',
-    cmp_shopify_1: 'Від $39 до $399 щомісяця за сам сервіс + ще $100–$300/міс за нужные функции.',
-    cmp_shopify_2: 'Ви берете магазин в оренду: перестали платить щомісяця — его одразу закрили.',
+    cmp_r5_our: 'Індивідуальний дизайн під вас — сайт виглядає дорого та викликає довіру з першої секунди.',
+    cmp_shopify_1: 'Від $39 до $399 щомісяця за сам сервіс + ще $100–$300/міс за потрібні функції.',
+    cmp_shopify_2: 'Ви берете магазин в оренду: перестали платити щомісяця — його одразу закрили.',
     cmp_shopify_3: 'Забирає до 2% з кожного вашого продажу зверху, окрім звичайної комісії банку.',
-    cmp_shopify_4: 'Чим більше функцій вы підключаєте, тим повільніше відкриваються сторінки с товарами.',
+    cmp_shopify_4: 'Чим більше функцій ви підключаете, тим повільніше відкриваються сторінки з товарами.',
     cmp_shopify_5: 'Стандартні шаблони — ваш магазин виглядає так само, як тисячі інших.',
     cmp_webflow_1: 'Від $29 до $212 щомісяця просто за те, щоб сайт працював і не вимикався.',
-    cmp_webflow_2: 'Ви прив’язані до сервісу: перенести готовий робочий сайт к себе неможливо.',
-    cmp_webflow_3: 'Забирає до 2% с каждого заказа й обмежує, скільки товаров можно додати.',
-    cmp_webflow_4: 'Коли на сайті багато сторінок и товаров, усе починає помітно пригальмовувати.',
+    cmp_webflow_2: 'Ви прив’язані до сервісу: перенести готовий робочий сайт до себе неможливо.',
+    cmp_webflow_3: 'Забирає до 2% з кожного замовлення й обмежує, скільки товарів можна додати.',
+    cmp_webflow_4: 'Коли на сайті багато сторінок і товарів, усе починає помітно пригальмовувати.',
     cmp_webflow_5: 'Будь-яка нестандартна ідея чи складний калькулятор вимагають дорогих доробок.',
     cmp_wix_1: 'Від $17 до $159 щомісяця довічно, інакше на вашому сайті буде чужа реклама.',
-    cmp_wix_2: 'Сайт навсегда замкнений усередині Wix — забрати його собі чи перенести неможливо.',
-    cmp_wix_3: 'Бере підвищений відсоток із кожної оплаты й обмежує зручні способи прийому грошей.',
+    cmp_wix_2: 'Сайт назавжди замкнений усередині Wix — забрати його собі чи перенести неможливо.',
+    cmp_wix_3: 'Бере підвищений відсоток із кожної оплати й обмежує зручні способи прийому грошей.',
     cmp_wix_4: 'Сайти на Wix важко вантажаться на телефонах, через що клієнти йдуть і Google гірше їх показує.',
     cmp_wix_5: 'Шаблонні блоки та застарілі ефекти, які одразу видають дешевий конструктор.',
     cmp_tilda_1: '$15–$30 щомісяця за кожен сайт + платні сервіси для прийому заявок і оплат.',
-    cmp_tilda_2: 'Сайт работает, пока ви платите оренду. Забыли оплатити тариф — сайт зник із мережі.',
-    cmp_tilda_3: 'Незручний кошик для великих продажів и жорсткі обмеження по кількості товаров.',
-    cmp_tilda_4: 'На телефоне насыщенные страницы вантажаться довго — частина людей закриває сайт, не дочекавшись.',
-    cmp_tilda_5: 'Однотипні блоки, які ваши клієнти бачили уже на сотнях інших сайтів.',
-    cmp_wordpress_1: 'Постійні витрати на платні шаблоны, доповнення та майстра, який усе це лагодить.',
-    cmp_wordpress_2: 'Формально сайт ваш, но він тримається на чужих доповненнях — одне оновлення може все сломать.',
-    cmp_wordpress_3: 'Щоб приймати оплаты, розстрочки та вести облік замовлень, потрібно докуповувати платні модулі.',
+    cmp_tilda_2: 'Сайт працює, поки ви платите оренду. Забули оплатити тариф — сайт зник із мережі.',
+    cmp_tilda_3: 'Незручний кошик для великих продажів і жорсткі обмеження по кількості товарів.',
+    cmp_tilda_4: 'На телефоні насичені сторінки вантажаться довго — часть людей закриває сайт, не дочекавшись.',
+    cmp_tilda_5: 'Однотипні блоки, які ваші клієнти бачили вже на сотнях інших сайтів.',
+    cmp_wordpress_1: 'Постійні витрати на платні шаблони, доповнення та майстра, який усе це лагодить.',
+    cmp_wordpress_2: 'Формально сайт ваш, але він тримається на чужих доповненнях — одне оновлення може все зламати.',
+    cmp_wordpress_3: 'Щоб приймати оплати, розстрочки та вести облік замовлень, потрібно докуповувати платні модулі.',
     cmp_wordpress_4: 'Без дорогого налаштування та постійного чищення сайт із часом починає сильно гальмувати.',
-    cmp_wordpress_5: 'Часто зламують через устаревшие доповнення, а після оновлень може поїхати вигляд сторінок.',
+    cmp_wordpress_5: 'Часто зламують через застарілі доповнення, а після оновлень може поїхати вигляд сторінок.',
 
     ba_kicker: 'СТАТИСТИКА GOOGLE',
     ba_title: '75% закривають незручний сайт',
@@ -1137,9 +1149,9 @@ const translations = {
     ba_cta: 'ОНОВИТИ МІЙ САЙТ',
 
     sim_kicker: 'Живе демо системи',
-    sim_title_1: 'Від заявки на сайте',
+    sim_title_1: 'Від заявки на сайті',
     sim_title_2: 'до Telegram за 1.8 сек.',
-    sim_sub: 'Ми створюємо не просто сторінки, а систему захплення клієнтів без втрат. Протестуйте просто зараз.',
+    sim_sub: 'Ми створюємо не просто сторінки, а систему захоплення клієнтів без втрат. Протестуйте просто зараз.',
     sim_client_side: 'Очима клієнта',
     sim_form_title: 'Надішліть тестову заявку',
     sim_lbl_name: 'Ім’я клієнта',
@@ -1151,7 +1163,7 @@ const translations = {
     sim_engine_side: 'Рушій Efimovs Agency',
     sim_step1: 'Валідація та захист від спаму',
     sim_step2: 'Визначення джерела та UTM-міток',
-    sim_step3: 'Мгновенное уведомление в Telegram',
+    sim_step3: 'Миттєве сповіщення в Telegram',
     sim_step4: 'Автовідповідь клієнту надіслана',
     sim_tg_just_now: 'Доставлено • 1.8с',
     sim_tg_preview: 'Прев’ю сповіщення',
@@ -1791,7 +1803,7 @@ const translations = {
     cmp_col_crit: 'Vergleichskriterium',
     cmp_cta: 'Projekt besprechen',
     cmp_r1_crit: 'Monatliche Gebühren',
-    cmp_r1_our: '$0 pro Monat — Sie zahlen einmalig für die Erstellung, ganz ohne dauerhafte Miete.',
+    cmp_r1_our: '0 € pro Monat — Sie zahlen einmalig für die Erstellung, ganz ohne dauerhafte Miete.',
     cmp_r2_crit: 'Wem gehört die Website',
     cmp_r2_our: '100 % dauerhaft Ihr Eigentum — volle Kontrolle, niemand kann Ihre Seite abschalten.',
     cmp_r3_crit: 'Verkaufsprovision',
@@ -2140,7 +2152,7 @@ const translations = {
     cmp_col_crit: 'Critères comparés',
     cmp_cta: 'Discuter du projet',
     cmp_r1_crit: 'Mensualités',
-    cmp_r1_our: '0 $ par mois — vous payez une seule fois pour la création, sans loyer perpétuel.',
+    cmp_r1_our: '0 € par mois — vous payez une seule fois pour la création, sans loyer perpétuel.',
     cmp_r2_crit: 'Propriété du site',
     cmp_r2_our: '100 % à vous pour toujours — propriété totale, personne ne peut désactiver votre site.',
     cmp_r3_crit: 'Commission sur vos ventes',
@@ -2489,7 +2501,7 @@ const translations = {
     cmp_col_crit: 'Qué comparamos',
     cmp_cta: 'Hablar del proyecto',
     cmp_r1_crit: 'Pagos mensuales',
-    cmp_r1_our: '$0 al mes — pagas una sola vez por crear tu web, sin alquileres eternos.',
+    cmp_r1_our: '0 € al mes — pagas una sola vez por crear tu web, sin alquileres eternos.',
     cmp_r2_crit: 'A quién pertenece la web',
     cmp_r2_our: '100 % tuya para siempre — propiedad total y cero riesgo de que nadie la desconecte.',
     cmp_r3_crit: 'Comisión por tus ventas',

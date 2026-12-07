@@ -121,8 +121,11 @@ import { t, currentLang } from "../composables/useLanguage";
 
 const ContactModal = defineAsyncComponent(() => import("./ContactModal.vue"));
 
-// Рынки с базовой ценовой сеткой; остальные языки (EN, DE, FR, ES) получают западный прайс
-const LOCAL_MARKET_LANGS = ["UA", "RU", "TR"];
+// Страны СНГ и локальный рынок — базовый прайс в долларах ($)
+const LOCAL_MARKET_LANGS = ["UA", "RU", "KZ", "BY", "UZ", "AZ", "AM", "GE", "MD", "TR"];
+
+// Страны Еврозоны — глобальный прайс в евро (€); остальные глобальные рынки (EN и др.) — в долларах ($)
+const EURO_LANGS = ["DE", "FR", "ES", "IT", "NL", "PT", "FI", "GR", "EL", "SK", "SL", "ET", "LV", "LT", "HR", "GA", "MT"];
 
 const designTypes = [
   { key: 'template', titleKey: 'mod_opt_template_title', defTitle: 'Швидкий запуск' },
@@ -325,16 +328,24 @@ const currentTypeDescription = computed(() => {
 const currentPlans = computed(() => {
   const code = (currentLang.value?.code || 'EN').toUpperCase();
   const isLocalMarket = LOCAL_MARKET_LANGS.includes(code);
+  const isEuroMarket = EURO_LANGS.includes(code);
   const plansArray = pricingData[activeType.value] || pricingData['template'];
   
-  return plansArray.map(p => ({
-    nameKey: p.nameKey,
-    labelKey: p.labelKey,
-    priceRange: isLocalMarket ? p.basePrice : p.globalPrice,
-    originalName: p.originalName,
-    defLabel: p.defLabel,
-    desc: p.desc[code] || p.desc['EN']
-  }));
+  return plansArray.map(p => {
+    const rawPrice = isLocalMarket ? p.basePrice : p.globalPrice;
+    const priceRange = !isLocalMarket && isEuroMarket
+      ? rawPrice.replace(/\$/g, '€')
+      : rawPrice;
+
+    return {
+      nameKey: p.nameKey,
+      labelKey: p.labelKey,
+      priceRange,
+      originalName: p.originalName,
+      defLabel: p.defLabel,
+      desc: p.desc[code] || p.desc['EN']
+    };
+  });
 });
 
 const onCarouselScroll = () => {

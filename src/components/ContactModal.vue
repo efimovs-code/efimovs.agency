@@ -322,7 +322,7 @@
 
 <script setup>
 import { ref, reactive, computed, watch, onMounted, nextTick, onUnmounted } from "vue";
-import { t, isGlobalMarket, currentLang } from "../composables/useLanguage";
+import { t, currentLang } from "../composables/useLanguage";
 
 // PROPS AND EVENTS
 const props = defineProps({
@@ -338,6 +338,12 @@ const props = defineProps({
 });
 
 defineEmits(["close"]);
+
+// Страны СНГ и локальный рынок — базовый прайс в долларах ($)
+const LOCAL_MARKET_LANGS = ["UA", "RU", "KZ", "BY", "UZ", "AZ", "AM", "GE", "MD", "TR"];
+
+// Страны Еврозоны — глобальный прайс в евро (€); остальные глобальные рынки (EN и др.) — в долларах ($)
+const EURO_LANGS = ["DE", "FR", "ES", "IT", "NL", "PT", "FI", "GR", "EL", "SK", "SL", "ET", "LV", "LT", "HR", "GA", "MT"];
 
 // STATIC DATA OPTIONS
 const countries = [
@@ -415,7 +421,7 @@ const messengers = [
   }
 ];
 
-// MARKET-AWARE PRICING MATRICES
+// MARKET-AWARE PRICING MATRICES (SYNCED WITH PRICING SECTION)
 const localPricingData = {
   template: ["$300 - $600", "$700 - $1,200", "$1,400 - $2,500+"],
   layout: ["$400 - $800", "$900 - $1,800", "$2,000 - $4,000+"],
@@ -423,14 +429,28 @@ const localPricingData = {
 };
 
 const globalPricingData = {
-  template: ["$900 - $1,800", "$2,000 - $3,500", "$3,800 - $6,500+"],
-  layout: ["$1,200 - $2,400", "$2,500 - $5,000", "$5,500 - $10,000+"],
-  custom: ["$2,500 - $4,500", "$4,500 - $9,500", "$10,000 - $18,000+"]
+  template: ["$1,200 - $2,000", "$2,500 - $4,500", "$5,000 - $8,500+"],
+  layout: ["$1,500 - $2,800", "$3,200 - $6,000", "$6,500 - $12,000+"],
+  custom: ["$3,000 - $5,500", "$6,000 - $12,000", "$15,000 - $30,000+"]
 };
 
-const activePricingData = computed(() =>
-  isGlobalMarket.value ? globalPricingData : localPricingData
-);
+const currentLangCode = computed(() => (currentLang.value?.code || "EN").toUpperCase());
+const isLocalMarket = computed(() => LOCAL_MARKET_LANGS.includes(currentLangCode.value));
+const isEuroMarket = computed(() => !isLocalMarket.value && EURO_LANGS.includes(currentLangCode.value));
+
+const formatMarketPrice = (priceStr) =>
+  isEuroMarket.value ? priceStr.replace(/\$/g, "€") : priceStr;
+
+const activePricingData = computed(() => {
+  const source = isLocalMarket.value ? localPricingData : globalPricingData;
+  if (!isEuroMarket.value) return source;
+
+  return {
+    template: source.template.map(formatMarketPrice),
+    layout: source.layout.map(formatMarketPrice),
+    custom: source.custom.map(formatMarketPrice)
+  };
+});
 
 const form = reactive({
   designType: "",
@@ -489,7 +509,8 @@ const selectedBudgetLabel = computed(() => {
   if (planIndex !== -1 && prices[planIndex]) {
     return prices[planIndex];
   }
-  return isGlobalMarket.value ? "$18,000+" : "$6,000+";
+  if (isLocalMarket.value) return "$6,000+";
+  return formatMarketPrice("$30,000+");
 });
 
 const isValid = computed(() => {
@@ -687,9 +708,10 @@ const sendRequest = async () => {
       ? `${selectedCountry.value.dial_code} ${phoneBody.value}`
       : form.contact;
 
-  const marketLabel = isGlobalMarket.value
-    ? `🌍 Global (${currentLang.value?.code || "EN"})`
-    : `🇺🇦 Local (${currentLang.value?.code || "UA"})`;
+  const currencyBadge = isEuroMarket.value ? "EUR €" : "USD $";
+  const marketLabel = isLocalMarket.value
+    ? `🇺🇦 Local (${currentLangCode.value} · ${currencyBadge})`
+    : `🌍 Global (${currentLangCode.value} · ${currencyBadge})`;
 
   const text = `💎 *NEW WEB LEAD*\n--------------------\n👤 ${form.name}\n📞 ${finalContact} (${form.messenger})\n🌐 Рынок: ${marketLabel}\n--------------------\n🎨 Тип разработки: ${selectedDesignLabel.value}\n💎 Тариф: ${selectedPlanLabel.value}\n💰 Ожидаемый бюджет: ${selectedBudgetLabel.value}\n🔗 Ссылка: ${form.refLink || "Нет"}`;
 
